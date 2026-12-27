@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a2e29">
+  <title>Krikbuzz Live</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <h1><i class="rec" aria-hidden="true"></i>Krikbuzz <span>Live</span></h1>
+      <label class="sr" for="match-select">Match</label>
+      <select id="match-select"><option value="demo">IND vs AUS</option></select>
+      <span class="spacer"></span>
+      <span id="conn" class="pill" role="status">Connecting</span>
+      <button id="bell" type="button" class="icon-btn" aria-pressed="false" aria-label="Wicket alerts off">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/><path class="slash" d="M3 3l18 18"/></svg>
+      </button>
+      <button id="account" type="button" class="btn">Sign in</button>
+    </div>
+  </header>
+
+  <p id="banner" class="banner" role="alert" hidden></p>
+
+  <main id="main" class="wrap grid">
+    <div class="col">
+      <section class="board" aria-label="Live scoreboard">
+        <div class="board-top"><h2 id="teams">Loading match…</h2><span id="venue"></span></div>
+        <p id="innings" class="innings"></p>
+        <p class="score"><strong id="score">–</strong> <span id="overs" class="mono"></span></p>
+        <p class="rates"><span>CRR <b id="crr" class="mono">–</b></span><span>Seq <b id="seq" class="mono">–</b></span><span id="chase"></span></p>
+        <div class="players">
+          <div id="batters" class="pbox"></div>
+          <div id="bowler" class="pbox"></div>
+        </div>
+        <div class="thisover"><span>THIS OVER</span><ol id="thisover" aria-label="Balls in this over"></ol></div>
+        <p id="live" class="sr" aria-live="polite"></p>
+      </section>
+
+      <div class="seg" role="tablist" aria-label="Match detail">
+        <button role="tab" id="t-feed" aria-controls="p-feed" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Live Feed</button>
+        <button role="tab" id="t-card" aria-controls="p-card" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h6"/></svg>Full Scorecard</button>
+      </div>
+
+      <section role="tabpanel" id="p-feed" aria-labelledby="t-feed">
+        <div id="summaries"></div>
+        <article class="card">
+          <div class="card-head"><h3>Ball-by-Ball</h3><span id="count">0 balls</span></div>
+          <p id="feed-empty" class="empty">Waiting for the first ball…</p>
+          <ol id="feed" class="feed"></ol>
+        </article>
+      </section>
+      <section role="tabpanel" id="p-card" aria-labelledby="t-card" hidden>
+        <div id="scorecard"><p class="card empty">No scorecard yet.</p></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <div class="seg" role="tablist" aria-label="Fan zone">
+        <button role="tab" id="t-predict" aria-controls="p-predict" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M10 18h4"/></svg>Predict</button>
+        <button role="tab" id="t-chat" aria-controls="p-chat" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Chat</button>
+        <button role="tab" id="t-ask" aria-controls="p-ask" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4"/></svg>Ask AI</button>
+      </div>
+
+      <section role="tabpanel" id="p-predict" aria-labelledby="t-predict">
+        <article class="card">
+          <div class="card-head"><h3>Predict Next Over</h3><span>+10 exact · +3 adjacent</span></div>
+          <div class="predict">
+            <div class="predict-top"><b id="open-over">Loading…</b><span id="open-until" class="chip"></span></div>
+            <div class="buckets" role="group" aria-label="Runs in the over">
+              <button type="button" data-bucket="0-5" aria-pressed="false"><b class="mono">0-5</b><small>Quiet over</small></button>
+              <button type="button" data-bucket="6-10" aria-pressed="true"><b class="mono">6-10</b><small>Balanced</small></button>
+              <button type="button" data-bucket="11+" aria-pressed="false"><b class="mono">11+</b><small>Big over</small></button>
+            </div>
+            <button type="button" id="predict" class="btn wide">Sign in to predict</button>
+            <p id="predict-msg" role="status"></p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h3>Leaderboard</h3><span id="fans">0 fans</span></div>
+          <ol id="leaders" class="rows"><li class="empty">No predictions scored yet. Pick the next over to claim #1!</li></ol>
+        </article>
+        <article class="card" id="mine-card" hidden>
+          <div class="card-head"><h3>Your Picks</h3></div>
+          <ul id="mine" class="rows"></ul>
+        </article>
+      </section>
+
+      <section role="tabpanel" id="p-chat" aria-labelledby="t-chat" hidden>
+        <article class="card">
+          <div class="card-head"><h3>Fan Chat</h3><span>5 messages / 10 s</span></div>
+          <p id="chat-empty" class="empty">No messages yet. Say hello.</p>
+          <ul id="messages" class="rows scroll" aria-live="polite" aria-label="Chat messages"></ul>
+          <form id="chat-form" class="compose">
+            <label class="sr" for="chat-input">Message</label>
+            <input id="chat-input" maxlength="300" autocomplete="off" placeholder="Cheer your team" required>
+            <button class="btn">Send</button>
+          </form>
+          <p id="chat-msg" class="note" role="status"></p>
+        </article>
+      </section>
+
+      <section role="tabpanel" id="p-ask" aria-labelledby="t-ask" hidden>
+        <article class="card">
+          <div class="card-head"><h3>Ask the Match</h3><span>From recorded balls only</span></div>
+          <form id="ask-form" class="compose">
+            <label class="sr" for="ask-input">Question</label>
+            <input id="ask-input" maxlength="200" placeholder="Who is the top scorer?" required>
+            <button type="button" id="voice" class="icon-btn light" hidden aria-label="Ask by voice">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            </button>
+            <button class="btn">Ask</button>
+          </form>
+          <ul id="answers" class="rows" aria-live="polite"></ul>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="auth" aria-labelledby="auth-title">
+    <form id="auth-form">
+      <h2 id="auth-title">Sign in</h2>
+      <label id="name-row" hidden>Name <input name="name" maxlength="40" autocomplete="nickname"></label>
+      <label>Email <input name="email" type="email" required autocomplete="email"></label>
+      <label>Password <input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
+      <p id="auth-msg" role="alert"></p>
+      <button class="btn wide">Continue</button>
+      <button type="button" id="auth-switch" class="link">New here? Create an account</button>
+      <button type="button" id="auth-close" class="link">Close</button>
+    </form>
+  </dialog>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
